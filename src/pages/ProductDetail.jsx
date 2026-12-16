@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Star, Minus, Plus, Check, Sun, Droplets, Sprout, ChevronLeft, Heart } from "lucide-react";
 import ProductCard from "../components/ProductCard";
@@ -7,6 +7,7 @@ import {
     getProductBySlug, getRelated, getBundleItems, formatPrice, discountPercent, categories,
 } from "../data/products";
 import { useWishlist } from "../context/WishlistContext";
+import { recordRecentId } from "../utils/recent";
 
 export default function ProductDetail() {
     const { slug } = useParams();
@@ -15,6 +16,10 @@ export default function ProductDetail() {
     const { has, toggle } = useWishlist();
     const [qty, setQty] = useState(1);
     const [added, setAdded] = useState(false);
+
+    useEffect(() => {
+        if (product?.id) recordRecentId(product.id);
+    }, [product?.id]);
 
     if (!product) {
         return (
@@ -62,7 +67,7 @@ export default function ProductDetail() {
                     <h1 className="mt-3 text-3xl md:text-4xl">{product.name}</h1>
 
                     <div className="mt-3 flex items-center gap-2 text-sm">
-                        <Star size={16} className="fill-terracotta text-terracotta" />
+                        <Star size={16} className="fill-gold text-gold" />
                         <span>{product.rating}</span>
                         <span className="text-warmgrey">({product.reviews} reviews)</span>
                     </div>
@@ -87,8 +92,8 @@ export default function ProductDetail() {
                                 { icon: Droplets, label: "Water", value: product.care.water },
                                 { icon: Sprout, label: "Care level", value: product.care.difficulty },
                             ].map(({ icon: Icon, label, value }) => (
-                                <div key={label} className="rounded-xl border border-line bg-white p-3 text-center">
-                                    <Icon className="mx-auto text-sage-dark" size={22} />
+                                <div key={label} className="rounded-xl border border-gold/30 bg-butter/35 p-3 text-center">
+                                    <Icon className="mx-auto text-olive" size={22} />
                                     <p className="mt-2 text-xs uppercase tracking-wide text-warmgrey">{label}</p>
                                     <p className="mt-1 text-sm">{value}</p>
                                 </div>

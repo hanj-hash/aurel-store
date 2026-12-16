@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
+import { QuickViewProvider } from "./context/QuickViewContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Home from "./pages/Home";
@@ -11,7 +12,14 @@ import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import OrderSuccess from "./pages/OrderSuccess";
 import Wishlist from "./pages/Wishlist";
+import Contact from "./pages/Contact";
+import ShippingReturns from "./pages/ShippingReturns";
+import GiftBox from "./pages/GiftBox";
 import NotFound from "./pages/NotFound";
+import Splash from "./components/Splash";
+import CartDrawer from "./components/CartDrawer";
+import CartToast from "./components/CartToast";
+import QuickViewModal from "./components/QuickViewModal";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -20,24 +28,34 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
   return (
     <CartProvider>
       <WishlistProvider>
-        <ScrollToTop />
-        <Navbar />
-        <main className="min-h-[60vh]">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/shop" element={<Shop />} />
-            <Route path="/product/:slug" element={<ProductDetail />} />
-            <Route path="/cart" element={<Cart />} />
-            <Route path="/checkout" element={<Checkout />} />
-            <Route path="/order-success" element={<OrderSuccess />} />
-            <Route path="/wishlist" element={<Wishlist />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
-        <Footer />
+        <QuickViewProvider>
+          <Splash />
+          <CartDrawer />
+          <CartToast />
+          <QuickViewModal />
+          <ScrollToTop />
+          <Navbar />
+          <main key={pathname} className="page-in min-h-[60vh]">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/shop" element={<Shop />} />
+              <Route path="/product/:slug" element={<ProductDetail />} />
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/order-success" element={<OrderSuccess />} />
+              <Route path="/wishlist" element={<Wishlist />} />
+              <Route path="/gift-box" element={<GiftBox />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/shipping-returns" element={<ShippingReturns />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </main>
+          <Footer />
+        </QuickViewProvider>
       </WishlistProvider>
     </CartProvider>
   );

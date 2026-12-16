@@ -46,13 +46,18 @@ export default function Shop() {
 
   const chip = (selected) =>
     `whitespace-nowrap rounded-full border px-4 py-2 text-sm transition ${
-      selected ? "border-sage-dark bg-sage-dark text-white" : "border-line bg-white hover:border-sage-dark"
+      selected ? "border-olive bg-olive text-ivory" : "border-beige bg-sand/55 hover:border-gold hover:bg-butter/60"
     }`;
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
-      <h1 className="text-4xl">{active ? active.name : "All products"}</h1>
-      <p className="mt-2 text-warmgrey">{active ? active.blurb : "Everything in the Aurel collection"}</p>
+      <div className="relative overflow-hidden rounded-[2rem] border border-gold/30 bg-gradient-to-r from-sand/75 via-butter/45 to-blush/40 px-6 py-8 md:px-10">
+        <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full border-2 border-gold/55" />
+        <div className="pointer-events-none absolute bottom-2 right-14 h-12 w-12 shape-leaf bg-butter/80" />
+        <p className="mb-1.5 text-xs uppercase tracking-[0.3em] text-olive">Catalogue</p>
+        <h1 className="text-4xl">{active ? active.name : "All products"}</h1>
+        <p className="mt-2 text-warmgrey">{active ? active.blurb : "Everything in the Aurel collection"}</p>
+      </div>
 
       {/* Search + dropdowns */}
       <div className="mt-8 flex flex-col gap-3 md:flex-row md:items-center">

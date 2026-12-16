@@ -1,20 +1,48 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ShoppingBag, Heart } from "lucide-react";
+import { ShoppingBag, Heart, Check, Eye } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
+import { useQuickView } from "../context/QuickViewContext";
 import { formatPrice, discountPercent } from "../data/products";
+import { playCartChime, playWishlistChime } from "../utils/sound";
 
 export default function ProductCard({ product }) {
   const { addItem } = useCart();
   const { has, toggle } = useWishlist();
+  const { openQuickView } = useQuickView();
+  const [justAdded, setJustAdded] = useState(false);
+  const [heartPop, setHeartPop] = useState(false);
   const off = discountPercent(product);
   const saved = has(product.id);
   const to = `/product/${product.slug}`;
 
+  const handleAdd = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addItem(product.id);
+    playCartChime();
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1100);
+  };
+
+  const handleWishlist = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const willSave = !saved;
+    toggle(product.id);
+    if (willSave) playWishlistChime();
+    setHeartPop(true);
+    setTimeout(() => setHeartPop(false), 450);
+  };
+
   return (
-    <div className="group">
+    <div className="group rounded-[2rem] border border-beige/80 bg-sand/40 p-3 transition duration-300 hover:-translate-y-1 hover:border-gold/50 hover:bg-butter/35 hover:shadow-lg hover:shadow-gold/10">
       <div className="relative">
-        <Link to={to} className="block aspect-[4/5] overflow-hidden rounded-xl border border-line bg-sand">
+        <Link
+          to={to}
+          className="block aspect-[4/5] overflow-hidden rounded-t-[2.25rem] rounded-b-2xl border border-line bg-sand"
+        >
           <img
             src={product.image}
             alt={product.name}
@@ -24,16 +52,41 @@ export default function ProductCard({ product }) {
           />
         </Link>
         {product.badge && (
-          <span className="absolute left-3 top-3 rounded-full bg-terracotta px-3 py-1 text-xs font-medium text-white">
+          <span
+            className={`pointer-events-none absolute left-3 top-3 rounded-full px-3 py-1 text-xs font-medium ${
+              product.badge === "New"
+                ? "border border-gold/50 bg-butter text-charcoal"
+                : "bg-terracotta text-white"
+            }`}
+          >
             {product.badge}
           </span>
         )}
         <button
-          onClick={() => toggle(product.id)}
+          type="button"
+          onClick={handleWishlist}
           aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
-          className="absolute right-3 top-3 rounded-full bg-white/90 p-2 shadow-sm transition hover:bg-white"
+          className={`absolute right-3 top-3 cursor-pointer rounded-full bg-white/90 p-2 shadow-sm transition duration-300 hover:bg-white ${
+            heartPop ? "scale-125" : "scale-100"
+          }`}
         >
-          <Heart size={18} className={saved ? "fill-terracotta text-terracotta" : "text-charcoal"} />
+          {heartPop && saved && (
+            <span className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-terracotta/40" />
+          )}
+          <Heart
+            size={18}
+            className={`relative transition-transform duration-300 ${
+              saved ? "scale-110 fill-terracotta text-terracotta" : "text-charcoal"
+            }`}
+          />
+        </button>
+        <button
+          type="button"
+          onClick={() => openQuickView(product)}
+          aria-label={`Quick view ${product.name}`}
+          className="absolute right-3 top-14 cursor-pointer rounded-full bg-white/90 p-2 text-charcoal opacity-90 shadow-sm transition hover:bg-white md:opacity-0 md:group-hover:opacity-100"
+        >
+          <Eye size={17} />
         </button>
       </div>
       <div className="mt-3 flex items-start justify-between gap-3">
@@ -50,11 +103,17 @@ export default function ProductCard({ product }) {
           </div>
         </div>
         <button
-          onClick={() => addItem(product.id)}
+          type="button"
+          onClick={handleAdd}
           aria-label={`Add ${product.name} to cart`}
-          className="rounded-full bg-sage-dark p-2.5 text-white transition hover:bg-olive"
+          className={`relative shrink-0 cursor-pointer rounded-full p-2.5 text-white transition-all duration-300 active:scale-90 ${
+            justAdded ? "scale-110 bg-olive shadow-md shadow-olive/30" : "bg-sage-dark hover:bg-olive"
+          }`}
         >
-          <ShoppingBag size={18} />
+          {justAdded && (
+            <span className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-olive/40" />
+          )}
+          {justAdded ? <Check size={18} className="relative" /> : <ShoppingBag size={18} className="relative" />}
         </button>
       </div>
     </div>
