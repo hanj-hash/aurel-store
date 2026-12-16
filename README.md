@@ -66,32 +66,6 @@ Vercel| Deployment and hosting
 
 ---
 
-Project Structure
-
-aurel-store/
-│
-├── public/
-│   └── images/
-│
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── context/
-│   ├── data/
-│   ├── pages/
-│   ├── utils/
-│   ├── App.jsx
-│   ├── index.css
-│   └── main.jsx
-│
-├── index.html
-├── package.json
-├── package-lock.json
-├── vite.config.js
-└── vercel.json
-
----
-
 Getting Started
 
 Follow these steps to run AUREL locally.
