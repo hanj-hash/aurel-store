@@ -195,7 +195,7 @@ export default function Home() {
               <div className="shape-leaf aspect-[4/5] overflow-hidden bg-sage-dark">
                 <img src="/images/story.jpg" alt="Our story" loading="lazy" onError={hide} className="h-full w-full object-cover" />
               </div>
-              <div className="shape-pebble float-slow absolute -bottom-8 -right-8 h-36 w-36 overflow-hidden border-4 border-olive bg-beige">
+              <div className="shape-pebble float-slow absolute -bottom-8 -right-8 h-40 w-40 overflow-hidden border-4 border-olive bg-beige">
                 <img src="/images/story2.jpg" alt="" loading="lazy" onError={hide} className="h-full w-full object-cover" />
               </div>
               <svg viewBox="0 0 120 120" className="spin-slow absolute -left-8 -top-8 h-28 w-28 text-gold" aria-hidden="true">

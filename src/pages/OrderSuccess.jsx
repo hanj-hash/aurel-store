@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { CheckCircle2, Printer } from "lucide-react";
 import { formatPrice } from "../data/products";
 import { useCart } from "../context/CartContext";
+import { playOrderChime } from "../utils/sound";
 
 function loadOrder() {
   try { return JSON.parse(localStorage.getItem("aurel-last-order")); } catch { return null; }
@@ -14,8 +15,11 @@ export default function OrderSuccess() {
   const order = state?.order || loadOrder();
 
   useEffect(() => {
-    if (order) clearCart();
-  }, [clearCart, order]);
+    if (order) {
+      clearCart();
+      if (state?.order) playOrderChime();
+    }
+  }, [clearCart, order, state?.order]);
 
   if (!order) {
     return (

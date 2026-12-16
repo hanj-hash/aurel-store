@@ -3,12 +3,12 @@
 // Ratings and review counts are demo data.
 
 export const categories = [
-  { slug: "plants", name: "Plants", image: "/images/cat-plants.jpg", blurb: "Easy, living greenery" },
-  { slug: "home-decor", name: "Home Decor", image: "/images/cat-decor.jpg", blurb: "Vases, candles, quiet details" },
-  { slug: "stationery", name: "Stationery", image: "/images/cat-stationery.jpg", blurb: "Journals, planners, pens" },
-  { slug: "workspace", name: "Workspace", image: "/images/cat-workspace.jpg", blurb: "A calmer desk" },
-  { slug: "storage", name: "Storage & Organisation", image: "/images/cat-storage.jpg", blurb: "Boxes, trays, baskets" },
-  { slug: "gifting", name: "Gifting", image: "/images/cat-gifting.jpg", blurb: "Curated sets, ready to give" },
+  { slug: "plants", name: "Plants", image: "/images/plants.jpg", blurb: "Easy, living greenery" },
+  { slug: "home-decor", name: "Home Decor", image: "/images/decor.jpg", blurb: "Vases, candles, quiet details" },
+  { slug: "stationery", name: "Stationery", image: "/images/stat.jpg", blurb: "Journals, planners, pens" },
+  { slug: "workspace", name: "Workspace", image: "/images/workspace.jpg", blurb: "A calmer desk" },
+  { slug: "storage", name: "Storage & Organisation", image: "/images/storage.jpg", blurb: "Boxes, trays, baskets" },
+  { slug: "gifting", name: "Gifting", image: "/images/gift.jpg", blurb: "Curated sets, ready to give" },
 ];
 
 export const products = [

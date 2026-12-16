@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import LogoMark from "./LogoMark";
+import { playSplashChime } from "../utils/sound";
 
 export default function Splash() {
   const [phase, setPhase] = useState("show");
 
   useEffect(() => {
+    playSplashChime();
     const t1 = setTimeout(() => setPhase("lift"), 2100);
     const t2 = setTimeout(() => setPhase("gone"), 3000);
     return () => {

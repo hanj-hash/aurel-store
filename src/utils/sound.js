@@ -27,12 +27,12 @@ function scheduleNote(audio, freq, startOffset, duration, volume, type) {
   osc.type = type;
   osc.frequency.setValueAtTime(freq, now);
   gain.gain.setValueAtTime(0.001, now);
-  gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+  gain.gain.linearRampToValueAtTime(volume, now + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
   osc.connect(gain);
   gain.connect(audio.destination);
   osc.start(now);
-  osc.stop(now + duration + 0.03);
+  osc.stop(now + duration + 0.04);
 }
 
 function playNotes(notes) {
@@ -52,6 +52,15 @@ function playNotes(notes) {
   }
 }
 
+// Minimal, serene 3-note botanical chord for the splash screen
+export function playSplashChime() {
+  playNotes([
+    [392.0, 0.05, 0.55, 0.12, "sine"], // G4
+    [493.88, 0.22, 0.55, 0.11, "sine"], // B4
+    [587.33, 0.38, 0.75, 0.13, "triangle"], // D5
+  ]);
+}
+
 // Warm two-note chime when adding to bag
 export function playCartChime() {
   playNotes([
@@ -65,5 +74,14 @@ export function playWishlistChime() {
   playNotes([
     [783.99, 0, 0.2, 0.16, "sine"], // G5
     [987.77, 0.07, 0.28, 0.14, "sine"], // B5
+  ]);
+}
+
+// Gentle celebratory chord when an order is placed
+export function playOrderChime() {
+  playNotes([
+    [523.25, 0, 0.3, 0.14, "sine"], // C5
+    [659.25, 0.1, 0.35, 0.14, "sine"], // E5
+    [783.99, 0.2, 0.55, 0.15, "triangle"], // G5
   ]);
 }
