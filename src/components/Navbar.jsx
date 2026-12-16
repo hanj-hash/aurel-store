@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { ShoppingBag, Heart, Menu, X, Search } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { useWishlist } from "../context/WishlistContext";
 
 const links = [
   { to: "/shop", label: "Shop" },
@@ -12,6 +13,7 @@ const links = [
 
 export default function Navbar() {
   const { count } = useCart();
+  const { count: wishCount } = useWishlist();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const navigate = useNavigate();
@@ -53,12 +55,11 @@ export default function Navbar() {
                 className="w-28 bg-transparent px-2 text-sm outline-none"
               />
             </form>
-            <Link to="/wishlist" aria-label="Wishlist"><Heart size={22} /></Link>
-            <Link to="/cart" aria-label="Cart" className="relative">
-              <ShoppingBag size={22} />
-              {count > 0 && (
-                <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-terracotta px-1 text-[11px] text-white">
-                  {count}
+            <Link to="/wishlist" aria-label="Wishlist" className="relative">
+              <Heart size={22} />
+              {wishCount > 0 && (
+                <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-sage-dark px-1 text-[11px] text-white">
+                  {wishCount}
                 </span>
               )}
             </Link>
