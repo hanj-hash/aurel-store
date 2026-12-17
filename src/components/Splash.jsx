@@ -2,18 +2,19 @@ import { useEffect, useRef, useState } from "react";
 import LogoMark from "./LogoMark";
 import { playSplashChime } from "../utils/sound";
 
+const isDesktop = () =>
+  typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches;
+
 export default function Splash() {
   const [phase, setPhase] = useState("show");
   const playedRef = useRef(false);
 
   useEffect(() => {
-    const t1 = setTimeout(() => {
-      if (!playedRef.current) {
-        playedRef.current = true;
-        playSplashChime({ onlyIfUnlocked: true });
-      }
-      setPhase("lift");
-    }, 2400);
+    if (isDesktop()) {
+      playedRef.current = true;
+      playSplashChime({ onlyIfUnlocked: true });
+    }
+    const t1 = setTimeout(() => setPhase("lift"), 2400);
     const t2 = setTimeout(() => setPhase("gone"), 3300);
     return () => {
       clearTimeout(t1);
@@ -26,9 +27,9 @@ export default function Splash() {
   return (
     <div
       onClick={() => {
-        if (!playedRef.current) {
+        if (isDesktop() && !playedRef.current) {
           playedRef.current = true;
-          playSplashChime();
+          playSplashChime({ onlyIfUnlocked: true });
         }
         setPhase("lift");
       }}
@@ -57,12 +58,6 @@ export default function Splash() {
       >
         Home &amp; Living
       </p>
-      <span
-        className="rise mt-10 text-[10px] uppercase tracking-[0.3em] text-warmgrey/70"
-        style={{ animationDelay: "1650ms" }}
-      >
-        Tap anywhere to enter
-      </span>
     </div>
   );
 }
