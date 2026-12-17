@@ -47,7 +47,7 @@
 .pop { animation: pop 0.35s ease; }
 .sway { animation: sway 2.4s ease-in-out infinite; transform-origin: bottom left; }
 .load-bar { animation: bar 1.4s ease-in-out forwards; }
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .reveal.in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
