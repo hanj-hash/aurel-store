@@ -10,11 +10,13 @@ export default function Splash() {
   const playedRef = useRef(false);
 
   useEffect(() => {
-    if (isDesktop()) {
-      playedRef.current = true;
-      playSplashChime({ onlyIfUnlocked: true });
-    }
-    const t1 = setTimeout(() => setPhase("lift"), 2400);
+    const t1 = setTimeout(() => {
+      if (isDesktop() && !playedRef.current) {
+        playedRef.current = true;
+        playSplashChime();
+      }
+      setPhase("lift");
+    }, 2400);
     const t2 = setTimeout(() => setPhase("gone"), 3300);
     return () => {
       clearTimeout(t1);
@@ -29,7 +31,7 @@ export default function Splash() {
       onClick={() => {
         if (isDesktop() && !playedRef.current) {
           playedRef.current = true;
-          playSplashChime({ onlyIfUnlocked: true });
+          playSplashChime();
         }
         setPhase("lift");
       }}
