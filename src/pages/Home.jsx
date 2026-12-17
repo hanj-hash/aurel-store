@@ -121,11 +121,11 @@ export default function Home() {
 
 
       {/* Word strip */}
-      <div className="overflow-hidden border-y border-line bg-ivory py-4">
+      <div className="overflow-hidden border-y border-gold/35 bg-butter/55 py-4">
         <div className="marquee-track">
           {[...words, ...words, ...words, ...words].map((w, i) => (
-            <span key={i} className="mx-6 flex items-center gap-6 font-display text-xl text-warmgrey">
-              {w} <Leaf size={16} className="text-sage" />
+            <span key={i} className="mx-6 flex items-center gap-6 font-display text-xl text-olive">
+              {w} <Leaf size={16} className="fill-olive/20 text-olive" />
             </span>
           ))}
         </div>
