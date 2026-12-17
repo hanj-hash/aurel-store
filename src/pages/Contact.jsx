@@ -2,8 +2,44 @@ import { useState } from "react";
 import { Mail, MapPin, Clock, CheckCircle2 } from "lucide-react";
 import Reveal from "../components/Reveal";
 
+const initial = { name: "", email: "", topic: "Order & delivery", message: "" };
+
+function validate(f) {
+  const e = {};
+  const name = f.name.trim();
+  if (name.length < 2) e.name = "Please enter your name";
+  else if (!/^[A-Za-z\s.'-]{2,}$/.test(name)) e.name = "Name should contain letters only";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e.email = "Enter a valid email address";
+  if (f.message.trim().length < 10) e.message = "Please write at least 10 characters";
+  return e;
+}
+
 export default function Contact() {
+  const [form, setForm] = useState(initial);
+  const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
+
+  const change = (e) => {
+    const { name } = e.target;
+    let { value } = e.target;
+    if (name === "name") value = value.replace(/[0-9]/g, "");
+    setForm((f) => ({ ...f, [name]: value }));
+    if (errors[name]) setErrors((er) => ({ ...er, [name]: undefined }));
+  };
+
+  const submit = (e) => {
+    e.preventDefault();
+    const found = validate(form);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+    setSent(true);
+    setForm(initial);
+  };
+
+  const fieldCls = (err) =>
+    `w-full rounded-2xl border bg-ivory/80 px-4 py-3 text-sm outline-none focus:border-sage-dark ${
+      err ? "border-terracotta" : "border-line"
+    }`;
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-14">
@@ -49,42 +85,47 @@ export default function Contact() {
                 </p>
                 <button
                   onClick={() => setSent(false)}
-                  className="mt-6 rounded-full border border-charcoal px-6 py-2.5 text-sm transition hover:bg-charcoal hover:text-ivory"
+                  className="mt-6 cursor-pointer rounded-full border border-charcoal px-6 py-2.5 text-sm transition hover:bg-charcoal hover:text-ivory"
                 >
                   Send another note
                 </button>
               </div>
             ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setSent(true);
-                }}
-                className="space-y-4"
-              >
+              <form onSubmit={submit} noValidate className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label className="mb-1.5 block text-xs uppercase tracking-wider text-warmgrey">Name</label>
                     <input
                       type="text"
-                      required
+                      name="name"
+                      value={form.name}
+                      onChange={change}
                       placeholder="Your name"
-                      className="w-full rounded-2xl border border-line bg-ivory/50 px-4 py-3 text-sm outline-none focus:border-sage-dark"
+                      className={fieldCls(errors.name)}
                     />
+                    {errors.name && <p className="mt-1 text-xs text-terracotta">{errors.name}</p>}
                   </div>
                   <div>
                     <label className="mb-1.5 block text-xs uppercase tracking-wider text-warmgrey">Email</label>
                     <input
                       type="email"
-                      required
+                      name="email"
+                      value={form.email}
+                      onChange={change}
                       placeholder="you@example.com"
-                      className="w-full rounded-2xl border border-line bg-ivory/50 px-4 py-3 text-sm outline-none focus:border-sage-dark"
+                      className={fieldCls(errors.email)}
                     />
+                    {errors.email && <p className="mt-1 text-xs text-terracotta">{errors.email}</p>}
                   </div>
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs uppercase tracking-wider text-warmgrey">Topic</label>
-                  <select className="w-full rounded-2xl border border-line bg-ivory/50 px-4 py-3 text-sm outline-none focus:border-sage-dark">
+                  <select
+                    name="topic"
+                    value={form.topic}
+                    onChange={change}
+                    className={fieldCls(false)}
+                  >
                     <option>Order &amp; delivery</option>
                     <option>Returns &amp; exchanges</option>
                     <option>Corporate &amp; event gifting</option>
@@ -95,12 +136,15 @@ export default function Contact() {
                   <label className="mb-1.5 block text-xs uppercase tracking-wider text-warmgrey">Message</label>
                   <textarea
                     rows={4}
-                    required
+                    name="message"
+                    value={form.message}
+                    onChange={change}
                     placeholder="How can we help?"
-                    className="w-full rounded-2xl border border-line bg-ivory/50 px-4 py-3 text-sm outline-none focus:border-sage-dark"
+                    className={fieldCls(errors.message)}
                   />
+                  {errors.message && <p className="mt-1 text-xs text-terracotta">{errors.message}</p>}
                 </div>
-                <button className="rounded-full bg-sage-dark px-7 py-3 text-sm text-white shadow-md shadow-sage-dark/20 transition hover:bg-olive">
+                <button className="cursor-pointer rounded-full bg-sage-dark px-7 py-3 text-sm text-white shadow-md shadow-sage-dark/20 transition hover:bg-olive">
                   Send message
                 </button>
               </form>

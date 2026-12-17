@@ -20,8 +20,9 @@
 }
 
 @layer base{
-  html { scroll-behavior: smooth }
+  html { scroll-behavior: smooth; overflow-x: clip; }
   body {
+    overflow-x: clip;
     background-color: var(--color-ivory);
     color: var(--color-charcoal);
     font-family: var(--font-sans);

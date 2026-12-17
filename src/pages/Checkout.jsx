@@ -7,26 +7,72 @@ import { shippingFor } from "../utils/pricing";
 import Reveal from "../components/Reveal";
 
 const GIFT_WRAP_FEE = 79;
+const INDIAN_STATES = [
+  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh",
+  "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand",
+  "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur",
+  "Meghalaya", "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan",
+  "Sikkim", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh",
+  "Uttarakhand", "West Bengal", "Chandigarh", "Puducherry", "Jammu & Kashmir", "Ladakh",
+];
+
 const initial = {
   name: "",
   email: "",
   phone: "",
   address: "",
   city: "",
+  state: "",
   pincode: "",
   payment: "cod",
   giftWrap: false,
   giftMessage: "",
 };
 
+function validateField(name, value) {
+  const v = typeof value === "string" ? value.trim() : value;
+  switch (name) {
+    case "name":
+      if (v.length < 2) return "Please enter your full name";
+      if (!/^[A-Za-z\s.'-]{2,}$/.test(v)) return "Name should contain letters only";
+      return undefined;
+    case "email":
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return "Enter a valid email address";
+      return undefined;
+    case "phone":
+      if (!/^[6-9]\d{9}$/.test(v) || /^(\d)\1{9}$/.test(v)) {
+        return "Enter a valid 10-digit Indian mobile number (starts with 6–9)";
+      }
+      return undefined;
+    case "pincode":
+      if (!/^[1-9]\d{5}$/.test(v) || /^(\d)\1{5}$/.test(v)) {
+        return "Enter a valid 6-digit Indian pincode";
+      }
+      return undefined;
+    case "address":
+      if (v.length < 10) return "Enter your complete house/flat no., street & area";
+      if (!/[A-Za-z]{2,}/.test(v) || v.split(/\s+/).length < 2) {
+        return "Please enter a valid street and locality name";
+      }
+      return undefined;
+    case "city":
+      if (v.length < 2) return "Enter your city or town";
+      if (!/^[A-Za-z\s.-]{2,}$/.test(v)) return "City name should contain letters only";
+      return undefined;
+    case "state":
+      if (!v) return "Please select your state";
+      return undefined;
+    default:
+      return undefined;
+  }
+}
+
 function validate(f) {
   const e = {};
-  if (f.name.trim().length < 2) e.name = "Please enter your full name";
-  if (!/^\S+@\S+\.\S+$/.test(f.email)) e.email = "Enter a valid email address";
-  if (!/^[6-9]\d{9}$/.test(f.phone)) e.phone = "Enter a valid 10-digit mobile number";
-  if (f.address.trim().length < 10) e.address = "Please enter your full address";
-  if (f.city.trim().length < 2) e.city = "Enter your city";
-  if (!/^\d{6}$/.test(f.pincode)) e.pincode = "Enter a valid 6-digit pincode";
+  for (const key of ["name", "email", "phone", "pincode", "address", "city", "state"]) {
+    const err = validateField(key, f[key]);
+    if (err) e[key] = err;
+  }
   return e;
 }
 
@@ -57,9 +103,21 @@ export default function Checkout() {
   const total = subtotal - discount + shipping + giftFee;
 
   const change = (e) => {
-    const { name, value, type, checked } = e.target;
+    const { name, type, checked } = e.target;
+    let { value } = e.target;
+    if (name === "phone") value = value.replace(/\D/g, "").slice(0, 10);
+    if (name === "pincode") value = value.replace(/\D/g, "").slice(0, 6);
+    if (name === "name" || name === "city") value = value.replace(/[0-9]/g, "");
     setForm((f) => ({ ...f, [name]: type === "checkbox" ? checked : value }));
-    if (errors[name]) setErrors((er) => ({ ...er, [name]: undefined }));
+    if (errors[name]) {
+      setErrors((er) => ({ ...er, [name]: validateField(name, value) }));
+    }
+  };
+
+  const blur = (e) => {
+    const { name, value } = e.target;
+    const err = validateField(name, value);
+    if (err) setErrors((er) => ({ ...er, [name]: err }));
   };
 
   const submit = (e) => {
@@ -71,7 +129,7 @@ export default function Checkout() {
     const order = {
       id: `AUR${Date.now().toString().slice(-8)}`,
       date: new Date().toISOString(),
-      customer: form,
+      customer: { ...form, phone: `+91 ${form.phone}` },
       items: items.map((i) => ({
         id: i.id,
         name: i.name,
@@ -133,25 +191,78 @@ export default function Checkout() {
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Full name" error={errors.name}>
-                <input name="name" value={form.name} onChange={change} className={inputCls(errors.name)} />
+                <input name="name" autoComplete="name" placeholder="e.g. Ananya Rao" value={form.name} onChange={change} onBlur={blur} className={inputCls(errors.name)} />
               </Field>
               <Field label="Email" error={errors.email}>
-                <input name="email" type="email" value={form.email} onChange={change} className={inputCls(errors.email)} />
+                <input name="email" type="email" autoComplete="email" placeholder="you@example.com" value={form.email} onChange={change} onBlur={blur} className={inputCls(errors.email)} />
               </Field>
               <Field label="Mobile number" error={errors.phone}>
-                <input name="phone" inputMode="numeric" maxLength={10} value={form.phone} onChange={change} className={inputCls(errors.phone)} />
+                <div className={`flex items-center overflow-hidden rounded-xl border bg-white transition focus-within:border-sage-dark ${errors.phone ? "border-terracotta" : "border-line"}`}>
+                  <span className="border-r border-line bg-sand/60 px-3.5 py-3 text-sm font-medium text-charcoal select-none">+91</span>
+                  <input
+                    name="phone"
+                    type="tel"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    autoComplete="tel-national"
+                    maxLength={10}
+                    placeholder="9876543210"
+                    value={form.phone}
+                    onChange={change}
+                    onBlur={blur}
+                    className="w-full bg-transparent px-3.5 py-3 text-sm outline-none"
+                  />
+                </div>
               </Field>
               <Field label="Pincode" error={errors.pincode}>
-                <input name="pincode" inputMode="numeric" maxLength={6} value={form.pincode} onChange={change} className={inputCls(errors.pincode)} />
+                <input
+                  name="pincode"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="postal-code"
+                  maxLength={6}
+                  placeholder="560038"
+                  value={form.pincode}
+                  onChange={change}
+                  onBlur={blur}
+                  className={inputCls(errors.pincode)}
+                />
               </Field>
             </div>
             <div className="mt-5 space-y-5">
-              <Field label="Address" error={errors.address}>
-                <textarea name="address" rows={3} value={form.address} onChange={change} className={inputCls(errors.address)} />
+              <Field label="Address (Flat / House no., Street, Locality)" error={errors.address}>
+                <textarea
+                  name="address"
+                  rows={3}
+                  autoComplete="street-address"
+                  placeholder="e.g. 14, 12th Main Road, HAL 2nd Stage, Indiranagar"
+                  value={form.address}
+                  onChange={change}
+                  onBlur={blur}
+                  className={inputCls(errors.address)}
+                />
               </Field>
-              <Field label="City" error={errors.city}>
-                <input name="city" value={form.city} onChange={change} className={inputCls(errors.city)} />
-              </Field>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Field label="City / Town" error={errors.city}>
+                  <input name="city" autoComplete="address-level2" placeholder="e.g. Bengaluru" value={form.city} onChange={change} onBlur={blur} className={inputCls(errors.city)} />
+                </Field>
+                <Field label="State / UT" error={errors.state}>
+                  <select
+                    name="state"
+                    autoComplete="address-level1"
+                    value={form.state}
+                    onChange={change}
+                    onBlur={blur}
+                    className={inputCls(errors.state)}
+                  >
+                    <option value="">Select state</option>
+                    {INDIAN_STATES.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
             </div>
           </section>
 

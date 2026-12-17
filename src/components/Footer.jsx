@@ -15,7 +15,11 @@ export default function Footer() {
 
       <div className="relative mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-4">
         <div className="md:col-span-2">
-          <Link to="/" className="inline-flex items-center gap-3">
+          <Link
+            to="/"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="inline-flex items-center gap-3"
+          >
             <LogoMark size={38} variant="dark" />
             <p className="font-display text-3xl tracking-[0.3em]">AUREL</p>
           </Link>

@@ -98,7 +98,14 @@ export default function Navbar() {
               {open ? <X /> : <Menu />}
             </button>
 
-            <Link to="/" className="flex shrink-0 items-center gap-2.5">
+            <Link
+              to="/"
+              onClick={() => {
+                setOpen(false);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="flex shrink-0 items-center gap-2.5"
+            >
               <LogoMark size={30} />
               <span className="font-display text-2xl tracking-[0.3em]">AUREL</span>
             </Link>

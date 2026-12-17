@@ -19,7 +19,10 @@ export default function Splash() {
 
   return (
     <div
-      onClick={() => setPhase("lift")}
+      onClick={() => {
+        playSplashChime();
+        setPhase("lift");
+      }}
       className={`fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-sand text-charcoal transition-transform duration-[900ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
         phase === "lift" ? "-translate-y-full rounded-b-[45%]" : ""
       }`}

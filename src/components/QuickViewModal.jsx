@@ -5,7 +5,6 @@ import { useQuickView } from "../context/QuickViewContext";
 import { useCart } from "../context/CartContext";
 import { formatPrice, discountPercent } from "../data/products";
 import { recordRecentId } from "../utils/recent";
-import { playCartChime } from "../utils/sound";
 
 export default function QuickViewModal() {
   const { product, closeQuickView } = useQuickView();
@@ -29,7 +28,6 @@ export default function QuickViewModal() {
 
   const handleAdd = () => {
     addItem(product.id, qty);
-    playCartChime();
     setAdded(true);
     setTimeout(() => {
       setAdded(false);

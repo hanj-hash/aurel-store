@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { getProductById } from "../data/products";
+import { playWishlistChime } from "../utils/sound";
 
 const WishlistContext = createContext(null);
 const KEY = "aurel-wishlist";
@@ -19,7 +20,11 @@ export function WishlistProvider({ children }) {
     count: ids.length,
     items: ids.map(getProductById).filter(Boolean),
     has: (id) => ids.includes(id),
-    toggle: (id) => setIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id])),
+    toggle: (id) => setIds((prev) => {
+      const exists = prev.includes(id);
+      if (!exists) playWishlistChime();
+      return exists ? prev.filter((x) => x !== id) : [...prev, id];
+    }),
   }), [ids]);
 
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;

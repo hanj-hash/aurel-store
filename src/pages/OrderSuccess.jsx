@@ -67,7 +67,9 @@ export default function OrderSuccess() {
             <p className="uppercase tracking-wider text-warmgrey">Billed &amp; Delivered To</p>
             <p className="mt-1 font-medium text-charcoal">{order.customer.name}</p>
             <p className="text-warmgrey">{order.customer.address}</p>
-            <p className="text-warmgrey">{order.customer.city} — {order.customer.pincode}</p>
+            <p className="text-warmgrey">
+              {order.customer.city}{order.customer.state ? `, ${order.customer.state}` : ""} — {order.customer.pincode}
+            </p>
             <p className="text-warmgrey">{order.customer.phone}</p>
           </div>
           <div className="sm:text-right">

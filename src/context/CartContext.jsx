@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { getProductById } from "../data/products";
 import { checkCoupon, couponDiscount } from "../utils/pricing";
+import { playCartChime } from "../utils/sound";
 
 const CartContext = createContext(null);
 const KEY = "aurel-cart";
@@ -56,6 +57,7 @@ export function CartProvider({ children }) {
   const showToast = useCallback((payload) => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     setToast({ key: Date.now(), ...payload });
+    playCartChime();
     toastTimer.current = setTimeout(() => setToast(null), 3200);
   }, []);
 

@@ -18,7 +18,6 @@ import Reveal from "../components/Reveal";
 import { useWishlist } from "../context/WishlistContext";
 import { useCart } from "../context/CartContext";
 import { formatPrice, getProductById } from "../data/products";
-import { playCartChime, playWishlistChime } from "../utils/sound";
 
 const NOTE_KEY = "aurel-wishlist-note";
 const loadNote = () => {
@@ -74,7 +73,6 @@ export default function Wishlist() {
 
   const moveAllToBag = () => {
     items.forEach((p) => addItem(p.id, 1));
-    playCartChime();
     openDrawer();
   };
 
@@ -82,7 +80,6 @@ export default function Wishlist() {
     sharedItems.forEach((p) => {
       if (!has(p.id)) toggle(p.id);
     });
-    playWishlistChime();
     setSavedSharedAll(true);
     setTimeout(() => setSavedSharedAll(false), 2200);
   };

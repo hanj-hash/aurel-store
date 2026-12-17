@@ -5,7 +5,6 @@ import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 import { useQuickView } from "../context/QuickViewContext";
 import { formatPrice, discountPercent } from "../data/products";
-import { playCartChime, playWishlistChime } from "../utils/sound";
 
 export default function ProductCard({ product }) {
   const { addItem } = useCart();
@@ -21,7 +20,6 @@ export default function ProductCard({ product }) {
     e.preventDefault();
     e.stopPropagation();
     addItem(product.id);
-    playCartChime();
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1100);
   };
@@ -29,9 +27,7 @@ export default function ProductCard({ product }) {
   const handleWishlist = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    const willSave = !saved;
     toggle(product.id);
-    if (willSave) playWishlistChime();
     setHeartPop(true);
     setTimeout(() => setHeartPop(false), 450);
   };
