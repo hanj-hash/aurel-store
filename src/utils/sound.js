@@ -49,9 +49,10 @@ function playNotes(notes) {
 }
 
 // Soft nature-inspired breeze + warm bamboo/wooden chime for the splash curtain
-export function playSplashChime() {
+export function playSplashChime({ onlyIfUnlocked = false } = {}) {
   const audio = getCtx();
   if (!audio) return;
+  if (onlyIfUnlocked && audio.state !== "running") return;
   const trigger = () => {
     try {
       // Gentle filtered breeze swell (0.75s)
