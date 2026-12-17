@@ -33,7 +33,7 @@ export default function ProductCard({ product }) {
   };
 
   return (
-    <div className="group rounded-[2rem] border border-beige/80 bg-sand/40 p-3 transition duration-300 hover:-translate-y-1 hover:border-gold/50 hover:bg-butter/35 hover:shadow-lg hover:shadow-gold/10">
+    <div className="group flex h-full flex-col rounded-[2rem] border border-beige/80 bg-sand/40 p-3 transition duration-300 hover:-translate-y-1 hover:border-gold/50 hover:bg-butter/35 hover:shadow-lg hover:shadow-gold/10">
       <div className="relative">
         <Link
           to={to}
@@ -85,15 +85,17 @@ export default function ProductCard({ product }) {
           <Eye size={17} />
         </button>
       </div>
-      <div className="mt-3 flex items-start justify-between gap-3">
-        <div>
-          <Link to={to} className="font-medium hover:text-sage-dark">{product.name}</Link>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
-            <span>{formatPrice(product.price)}</span>
+      <div className="mt-3 flex flex-1 items-end justify-between gap-2.5">
+        <div className="flex h-full min-w-0 flex-1 flex-col justify-between">
+          <Link to={to} className="line-clamp-2 text-sm font-medium leading-snug hover:text-sage-dark md:text-base">
+            {product.name}
+          </Link>
+          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
+            <span className="font-medium">{formatPrice(product.price)}</span>
             {off > 0 && (
               <>
-                <span className="text-warmgrey line-through">{formatPrice(product.mrp)}</span>
-                <span className="text-sage-dark">{off}% off</span>
+                <span className="text-xs text-warmgrey line-through">{formatPrice(product.mrp)}</span>
+                <span className="text-xs font-medium text-sage-dark">{off}% off</span>
               </>
             )}
           </div>

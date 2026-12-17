@@ -52,45 +52,51 @@ function playNotes(notes) {
 export function playSplashChime() {
   const audio = getCtx();
   if (!audio) return;
-  try {
-    if (audio.state === "suspended") audio.resume().catch(() => {});
+  const trigger = () => {
+    try {
+      // Gentle filtered breeze swell (0.75s)
+      const length = Math.floor(audio.sampleRate * 0.75);
+      const buffer = audio.createBuffer(1, length, audio.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      const noise = audio.createBufferSource();
+      noise.buffer = buffer;
 
-    // Gentle filtered breeze swell (0.7s)
-    const length = Math.floor(audio.sampleRate * 0.75);
-    const buffer = audio.createBuffer(1, length, audio.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < length; i++) {
-      data[i] = Math.random() * 2 - 1;
-    }
-    const noise = audio.createBufferSource();
-    noise.buffer = buffer;
+      const filter = audio.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(750, audio.currentTime);
+      filter.Q.setValueAtTime(1.2, audio.currentTime);
 
-    const filter = audio.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.setValueAtTime(650, audio.currentTime);
-    filter.Q.setValueAtTime(1.4, audio.currentTime);
+      const breezeGain = audio.createGain();
+      breezeGain.gain.setValueAtTime(0.0001, audio.currentTime);
+      breezeGain.gain.linearRampToValueAtTime(0.075, audio.currentTime + 0.16);
+      breezeGain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.75);
 
-    const breezeGain = audio.createGain();
-    breezeGain.gain.setValueAtTime(0.0001, audio.currentTime);
-    breezeGain.gain.linearRampToValueAtTime(0.045, audio.currentTime + 0.18);
-    breezeGain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.75);
+      noise.connect(filter);
+      filter.connect(breezeGain);
+      breezeGain.connect(audio.destination);
+      noise.start(audio.currentTime);
+      noise.stop(audio.currentTime + 0.78);
 
-    noise.connect(filter);
-    filter.connect(breezeGain);
-    breezeGain.connect(audio.destination);
-    noise.start(audio.currentTime);
-    noise.stop(audio.currentTime + 0.78);
+      // Warm wooden/bamboo pentatonic wind-chime notes (F4 -> A4 -> C5 -> E5)
+      [
+        [349.23, 0.02, 0.65, 0.2, "triangle", 0.02],
+        [440.0, 0.13, 0.7, 0.18, "sine", 0.02],
+        [523.25, 0.25, 0.8, 0.16, "sine", 0.025],
+        [659.25, 0.38, 0.95, 0.13, "sine", 0.025],
+      ].forEach(([freq, offset, dur, vol, type, attack]) =>
+        scheduleNote(audio, freq, offset, dur, vol, type, attack)
+      );
+    } catch { /* ignore audio errors */ }
+  };
 
-    // Warm wooden/bamboo pentatonic wind-chime notes (F4 -> A4 -> C5 -> E5)
-    [
-      [349.23, 0.02, 0.65, 0.14, "sine", 0.025],
-      [440.0, 0.13, 0.7, 0.12, "sine", 0.025],
-      [523.25, 0.25, 0.8, 0.11, "sine", 0.03],
-      [659.25, 0.38, 0.95, 0.09, "sine", 0.03],
-    ].forEach(([freq, offset, dur, vol, type, attack]) =>
-      scheduleNote(audio, freq, offset, dur, vol, type, attack)
-    );
-  } catch { /* ignore audio errors */ }
+  if (audio.state === "suspended") {
+    audio.resume().then(trigger).catch(() => {});
+  } else {
+    trigger();
+  }
 }
 
 // Warm two-note chime when adding to bag
