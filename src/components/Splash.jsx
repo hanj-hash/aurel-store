@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import LogoMark from "./LogoMark";
 import { playSplashChime } from "../utils/sound";
 
@@ -7,14 +7,10 @@ const isDesktop = () =>
 
 export default function Splash() {
   const [phase, setPhase] = useState("show");
-  const playedRef = useRef(false);
 
   useEffect(() => {
     const t1 = setTimeout(() => {
-      if (isDesktop() && !playedRef.current) {
-        playedRef.current = true;
-        playSplashChime();
-      }
+      if (isDesktop()) playSplashChime();
       setPhase("lift");
     }, 2400);
     const t2 = setTimeout(() => setPhase("gone"), 3300);
@@ -28,13 +24,7 @@ export default function Splash() {
 
   return (
     <div
-      onClick={() => {
-        if (isDesktop() && !playedRef.current) {
-          playedRef.current = true;
-          playSplashChime();
-        }
-        setPhase("lift");
-      }}
+      onClick={() => setPhase("lift")}
       className={`fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-sand text-charcoal transition-transform duration-[900ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
         phase === "lift" ? "-translate-y-full rounded-b-[45%]" : ""
       }`}

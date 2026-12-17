@@ -49,7 +49,7 @@ export default function Cart() {
           <div className="float-slower pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full border-2 border-gold/55" />
           <div className="relative flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div>
-              <p className="mb-1.5 text-xs uppercase tracking-[0.3em] text-olive">Step 01 · Review</p>
+              <p className="mb-1.5 text-xs uppercase tracking-[0.3em] text-terracotta">Step 01 · Review</p>
               <h1 className="text-4xl md:text-5xl">Your bag</h1>
             </div>
             <div className="w-full max-w-sm rounded-2xl border border-line bg-ivory/85 px-4 py-3">
@@ -142,14 +142,14 @@ export default function Cart() {
                 </div>
                 {msg && <p className={`mt-2 text-xs ${msg.ok ? "text-olive" : "text-terracotta"}`}>{msg.message}</p>}
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs text-warmgrey">
-                  <Tag size={12} className="text-olive" />
+                  <Tag size={12} className="text-terracotta" />
                   <span>Try:</span>
                   {["AUREL10", "GIFT150"].map((code) => (
                     <button
                       key={code}
                       type="button"
                       onClick={() => { const r = applyCoupon(code); setMsg(r); }}
-                      className="cursor-pointer rounded-full border border-gold/40 bg-butter/70 px-2.5 py-0.5 text-[11px] font-medium text-charcoal hover:border-olive"
+                      className="cursor-pointer rounded-full border border-terracotta/30 bg-blush/50 px-2.5 py-0.5 text-[11px] font-medium text-terracotta hover:border-terracotta"
                     >
                       {code}
                     </button>

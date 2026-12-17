@@ -43,7 +43,7 @@ export default function GiftBox() {
         <div className="space-y-10 lg:col-span-2">
           {/* Step 1 */}
           <section>
-            <p className="text-xs uppercase tracking-[0.25em] text-sage-dark">Step 01</p>
+            <p className="text-xs uppercase tracking-[0.25em] text-terracotta">Step 01</p>
             <h2 className="mt-1 text-2xl">Choose a plant or home accent</h2>
             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
               {stepOneItems.map((p) => {
@@ -77,7 +77,7 @@ export default function GiftBox() {
 
           {/* Step 2 */}
           <section>
-            <p className="text-xs uppercase tracking-[0.25em] text-sage-dark">Step 02</p>
+            <p className="text-xs uppercase tracking-[0.25em] text-terracotta">Step 02</p>
             <h2 className="mt-1 text-2xl">Pair with stationery or desk</h2>
             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
               {stepTwoItems.map((p) => {
@@ -111,7 +111,7 @@ export default function GiftBox() {
 
           {/* Step 3 */}
           <section>
-            <p className="text-xs uppercase tracking-[0.25em] text-sage-dark">Step 03</p>
+            <p className="text-xs uppercase tracking-[0.25em] text-terracotta">Step 03</p>
             <h2 className="mt-1 text-2xl">Add a finishing touch</h2>
             <div className="mt-4 rounded-3xl border border-gold/30 bg-butter/40 p-6">
               <div className="flex flex-wrap gap-2.5">
@@ -143,8 +143,8 @@ export default function GiftBox() {
         </div>
 
         {/* Sticky summary */}
-        <aside className="h-fit rounded-[2rem] border border-gold/35 bg-sand/75 p-6 shadow-sm lg:sticky lg:top-28">
-          <div className="flex items-center gap-2 text-sage-dark">
+        <aside className="h-fit rounded-[2rem] border border-terracotta/25 bg-sand/75 p-6 shadow-sm lg:sticky lg:top-28">
+          <div className="flex items-center gap-2 text-terracotta">
             <Gift size={18} />
             <h2 className="text-2xl text-charcoal">Your gift box</h2>
           </div>

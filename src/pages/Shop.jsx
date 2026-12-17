@@ -51,10 +51,10 @@ export default function Shop() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
-      <div className="relative overflow-hidden rounded-[2rem] border border-gold/30 bg-gradient-to-r from-sand/75 via-butter/45 to-blush/40 px-6 py-8 md:px-10">
+      <div className="relative overflow-hidden rounded-[2rem] border border-terracotta/25 bg-gradient-to-r from-sand/75 via-butter/45 to-blush/55 px-6 py-8 md:px-10">
         <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full border-2 border-gold/55" />
-        <div className="pointer-events-none absolute bottom-2 right-14 h-12 w-12 shape-leaf bg-butter/80" />
-        <p className="mb-1.5 text-xs uppercase tracking-[0.3em] text-olive">Catalogue</p>
+        <div className="pointer-events-none absolute bottom-2 right-14 h-12 w-12 shape-leaf bg-terracotta/15" />
+        <p className="mb-1.5 text-xs uppercase tracking-[0.3em] text-terracotta">Catalogue</p>
         <h1 className="text-4xl">{active ? active.name : "All products"}</h1>
         <p className="mt-2 text-warmgrey">{active ? active.blurb : "Everything in the Aurel collection"}</p>
       </div>
@@ -102,7 +102,7 @@ export default function Shop() {
       <div className="mt-6 flex items-center justify-between text-sm text-warmgrey">
         <span>{list.length} {list.length === 1 ? "product" : "products"}</span>
         {hasFilters && (
-          <button onClick={() => setParams({}, { replace: true })} className="text-sage-dark underline">
+          <button onClick={() => setParams({}, { replace: true })} className="cursor-pointer font-medium text-terracotta underline">
             Clear filters
           </button>
         )}

@@ -131,7 +131,7 @@ export default function ProductDetail() {
             {off > 0 && (
               <>
                 <span className="text-warmgrey line-through">{formatPrice(product.mrp)}</span>
-                <span className="text-sm text-sage-dark">{off}% off</span>
+                <span className="text-sm font-medium text-terracotta">{off}% off</span>
               </>
             )}
           </div>
@@ -208,7 +208,7 @@ export default function ProductDetail() {
         <Reveal>
           <div className="flex flex-col justify-between gap-4 border-b border-beige pb-6 md:flex-row md:items-end">
             <div>
-              <p className="mb-1.5 text-xs uppercase tracking-[0.3em] text-olive">Customer notes</p>
+              <p className="mb-1.5 text-xs uppercase tracking-[0.3em] text-terracotta">Customer notes</p>
               <h2 className="text-3xl">Reviews ({product.reviews + customReviews.length})</h2>
             </div>
             <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-butter/65 px-4 py-2 text-sm">
@@ -271,7 +271,7 @@ export default function ProductDetail() {
               placeholder="Your review..."
               className="mt-3 w-full rounded-xl border border-line bg-ivory px-3.5 py-2.5 text-sm outline-none focus:border-olive"
             />
-            <button className="mt-3 w-full cursor-pointer rounded-full bg-olive py-2.5 text-sm text-ivory transition hover:bg-sage-dark">
+            <button className="mt-3 w-full cursor-pointer rounded-full bg-terracotta py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-terracotta/90">
               Post review
             </button>
           </form>

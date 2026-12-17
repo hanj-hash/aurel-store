@@ -95,7 +95,7 @@ export default function ProductCard({ product }) {
             {off > 0 && (
               <>
                 <span className="text-xs text-warmgrey line-through">{formatPrice(product.mrp)}</span>
-                <span className="text-xs font-medium text-sage-dark">{off}% off</span>
+                <span className="text-xs font-medium text-terracotta">{off}% off</span>
               </>
             )}
           </div>

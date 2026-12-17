@@ -65,9 +65,9 @@ export default function Orders() {
   return (
     <div className="mx-auto max-w-5xl px-5 py-12">
       <Reveal>
-        <div className="relative overflow-hidden rounded-[2.2rem] border border-gold/30 bg-gradient-to-br from-sand/85 via-butter/45 to-blush/55 px-6 py-9 md:px-10">
+        <div className="relative overflow-hidden rounded-[2.2rem] border border-terracotta/25 bg-gradient-to-br from-sand/85 via-butter/45 to-blush/60 px-6 py-9 md:px-10">
           <div className="float-slower pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full border-2 border-gold/55" />
-          <p className="mb-1.5 text-xs uppercase tracking-[0.3em] text-olive">Your archive</p>
+          <p className="mb-1.5 text-xs uppercase tracking-[0.3em] text-terracotta">Your archive</p>
           <h1 className="text-4xl md:text-5xl">Past orders</h1>
           <p className="mt-2 text-warmgrey">
             {orders.length} {orders.length === 1 ? "order" : "orders"} placed on this device.

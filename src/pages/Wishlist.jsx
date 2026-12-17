@@ -164,14 +164,14 @@ export default function Wishlist() {
     <div className="mx-auto max-w-6xl px-5 py-12">
       {/* Personalised editorial header */}
       <Reveal>
-        <div className="relative overflow-hidden rounded-[2.2rem] border border-gold/30 bg-gradient-to-br from-sand/80 via-butter/45 to-blush/55 px-6 py-9 md:px-10">
+        <div className="relative overflow-hidden rounded-[2.2rem] border border-terracotta/25 bg-gradient-to-br from-sand/80 via-butter/45 to-blush/65 px-6 py-9 md:px-10">
           <div className="float-slower pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full border-2 border-gold/55" />
-          <div className="pointer-events-none absolute bottom-3 right-14 h-12 w-12 shape-pebble bg-butter/80" />
+          <div className="pointer-events-none absolute bottom-3 right-14 h-12 w-12 shape-pebble bg-terracotta/15" />
 
           <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
-              <p className="mb-2 inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.3em] text-olive">
-                <Sparkles size={13} className="text-gold" />
+              <p className="mb-2 inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.3em] text-terracotta">
+                <Sparkles size={13} className="text-terracotta" />
                 {isSharedView ? "Shared with you" : "Curated by you"}
               </p>
               <h1 className="text-4xl md:text-5xl">
@@ -181,7 +181,7 @@ export default function Wishlist() {
                 <span className="rounded-full bg-olive/10 px-3.5 py-1 font-medium text-olive">
                   {items.length} {items.length === 1 ? "piece" : "pieces"}
                 </span>
-                <span className="rounded-full border border-gold/35 bg-butter/75 px-3.5 py-1 font-medium text-charcoal">
+                <span className="rounded-full border border-terracotta/30 bg-terracotta/10 px-3.5 py-1 font-medium text-terracotta">
                   Total {formatPrice(totalValue)}
                 </span>
               </div>

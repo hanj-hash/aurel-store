@@ -36,7 +36,7 @@ export default function ShippingReturns() {
         <div className="relative overflow-hidden rounded-[2.2rem] border border-gold/30 bg-gradient-to-br from-sand/80 via-butter/40 to-blush/50 px-7 py-10 md:px-12">
           <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full border-2 border-gold/55" />
           <div className="pointer-events-none absolute bottom-3 right-14 h-12 w-12 shape-leaf bg-butter/80" />
-          <p className="mb-2 text-xs uppercase tracking-[0.3em] text-sage-dark">Care &amp; delivery</p>
+          <p className="mb-2 text-xs uppercase tracking-[0.3em] text-terracotta">Care &amp; delivery</p>
           <h1 className="text-4xl md:text-5xl">Shipping and returns</h1>
           <p className="mt-3 max-w-lg text-warmgrey">
             Thoughtful packaging, transparent timelines and straightforward returns.

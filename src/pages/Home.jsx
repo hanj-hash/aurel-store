@@ -136,13 +136,13 @@ export default function Home() {
         <Reveal>
           <div className="flex items-end justify-between">
             <div>
-              <p className="mb-2 text-xs uppercase tracking-[0.3em] text-sage-dark">Curated rooms</p>
+              <p className="mb-2 text-xs uppercase tracking-[0.3em] text-terracotta">Curated rooms</p>
               <h2 className="text-3xl md:text-4xl">Shop by category</h2>
             </div>
             <div className="hidden items-center gap-2 sm:flex" aria-hidden="true">
-              <span className="h-3 w-3 rounded-full bg-blush" />
+              <span className="h-3 w-3 rounded-full bg-terracotta/80" />
               <span className="h-3 w-6 rounded-full bg-sage/50" />
-              <span className="h-3 w-3 rounded-full bg-gold/70" />
+              <span className="h-3 w-3 rounded-full bg-gold/80" />
             </div>
           </div>
         </Reveal>
@@ -167,10 +167,10 @@ export default function Home() {
           <Reveal>
             <div className="flex items-end justify-between">
               <div>
-                <p className="mb-2 text-xs uppercase tracking-[0.3em] text-sage-dark">Most loved</p>
+                <p className="mb-2 text-xs uppercase tracking-[0.3em] text-terracotta">Most loved</p>
                 <h2 className="text-3xl md:text-4xl">Favourites</h2>
               </div>
-              <Link to="/shop" className="text-sm text-sage-dark underline">View all</Link>
+              <Link to="/shop" className="text-sm font-medium text-terracotta underline underline-offset-4 hover:text-olive">View all</Link>
             </div>
           </Reveal>
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
@@ -232,15 +232,20 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 md:grid-cols-4">
           {values.map(({ icon: Icon, title, text }, i) => {
             const tileShapes = ["shape-arch", "shape-pebble", "shape-leaf", "shape-squircle"];
-            const tileBgs = ["bg-butter border border-gold/40", "bg-blush/80", "bg-ivory border border-gold/30", "bg-sand"];
+            const tileBgs = [
+              "bg-butter border border-gold/40 text-olive",
+              "bg-blush/90 border border-terracotta/30 text-terracotta",
+              "bg-ivory border border-gold/30 text-olive",
+              "bg-terracotta/15 border border-terracotta/30 text-terracotta",
+            ];
             return (
               <Reveal
                 key={title}
                 delay={i * 100}
-                className="rounded-3xl border border-gold/25 bg-ivory/90 px-4 py-6 text-center transition hover:-translate-y-1 hover:shadow-md hover:shadow-gold/15"
+                className="rounded-3xl border border-gold/25 bg-ivory/90 px-4 py-6 text-center transition hover:-translate-y-1 hover:shadow-md hover:shadow-terracotta/10"
               >
                 <div className={`mx-auto flex h-14 w-14 items-center justify-center ${tileShapes[i]} ${tileBgs[i]}`}>
-                  <Icon className="text-olive" size={22} />
+                  <Icon size={22} />
                 </div>
                 <p className="mt-3 font-medium">{title}</p>
                 <p className="text-sm text-warmgrey">{text}</p>
@@ -260,13 +265,13 @@ export default function Home() {
           <div className="float-slow pointer-events-none absolute -bottom-8 -left-8 h-28 w-28 shape-leaf bg-sage/20" />
           <div className="float-slower pointer-events-none absolute left-10 top-8 h-3 w-3 rounded-full bg-terracotta/60" />
 
-          <p className="relative mb-2 text-xs uppercase tracking-[0.3em] text-sage-dark">Notes from Aurel</p>
+          <p className="relative mb-2 text-xs uppercase tracking-[0.3em] text-terracotta">Notes from Aurel</p>
           <h2 className="relative text-3xl md:text-4xl">Join the Aurel list</h2>
           <p className="relative mx-auto mt-3 max-w-md text-warmgrey">
             New arrivals and quiet offers, once in a while.
           </p>
           {done ? (
-            <p className="relative mt-6 font-medium text-sage-dark">Thank you for subscribing.</p>
+            <p className="relative mt-6 font-medium text-olive">Thank you for subscribing.</p>
           ) : (
             <form
               onSubmit={(e) => {
@@ -279,9 +284,9 @@ export default function Home() {
                 type="email"
                 required
                 placeholder="Your email"
-                className="flex-1 rounded-full border border-line bg-white px-5 py-3 text-sm outline-none focus:border-sage-dark"
+                className="flex-1 rounded-full border border-line bg-white px-5 py-3 text-sm outline-none focus:border-terracotta"
               />
-              <button className="rounded-full bg-sage-dark px-7 py-3 text-sm text-white shadow-md shadow-sage-dark/20 transition hover:bg-olive">
+              <button className="cursor-pointer rounded-full bg-terracotta px-7 py-3 text-sm font-medium text-white shadow-md shadow-terracotta/25 transition hover:bg-terracotta/90">
                 Subscribe
               </button>
             </form>
