@@ -21,6 +21,7 @@ import Splash from "./components/Splash";
 import CartDrawer from "./components/CartDrawer";
 import CartToast from "./components/CartToast";
 import QuickViewModal from "./components/QuickViewModal";
+import PageBackdrop from "./components/PageBackdrop";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -39,6 +40,7 @@ export default function App() {
           <CartToast />
           <QuickViewModal />
           <ScrollToTop />
+          {pathname !== "/" && <PageBackdrop />}
           <Navbar />
           <main key={pathname} className="page-in min-h-[60vh]">
             <Routes>

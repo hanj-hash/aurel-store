@@ -1,19 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import LogoMark from "./LogoMark";
 import { playSplashChime } from "../utils/sound";
 
-const isDesktop = () =>
-  typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches;
-
 export default function Splash() {
   const [phase, setPhase] = useState("show");
+  const playedRef = useRef(false);
 
   useEffect(() => {
-    const t1 = setTimeout(() => {
-      if (isDesktop()) playSplashChime();
-      setPhase("lift");
-    }, 2400);
-    const t2 = setTimeout(() => setPhase("gone"), 3300);
+    const t1 = setTimeout(() => setPhase("lift"), 3200);
+    const t2 = setTimeout(() => setPhase("gone"), 4100);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -24,7 +19,13 @@ export default function Splash() {
 
   return (
     <div
-      onClick={() => setPhase("lift")}
+      onClick={() => {
+        if (!playedRef.current) {
+          playedRef.current = true;
+          playSplashChime();
+        }
+        setPhase("lift");
+      }}
       className={`fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-sand text-charcoal transition-transform duration-[900ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
         phase === "lift" ? "-translate-y-full rounded-b-[45%]" : ""
       }`}
@@ -50,6 +51,12 @@ export default function Splash() {
       >
         Home &amp; Living
       </p>
+      <span
+        className="rise mt-10 text-[10px] uppercase tracking-[0.3em] text-terracotta/80"
+        style={{ animationDelay: "1650ms" }}
+      >
+        Tap anywhere to enter
+      </span>
     </div>
   );
 }
