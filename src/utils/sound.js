@@ -8,7 +8,7 @@ function getCtx() {
   return ctx;
 }
 
-// Unlock AudioContext on first user interaction so chimes play reliably
+// Unlock AudioContext on first user interaction so interactive chimes play immediately
 if (typeof window !== "undefined") {
   const unlock = () => {
     const audio = getCtx();
@@ -20,14 +20,14 @@ if (typeof window !== "undefined") {
   window.addEventListener("keydown", unlock, { once: true, passive: true });
 }
 
-function scheduleNote(audio, freq, startOffset, duration, volume, type) {
+function scheduleNote(audio, freq, startOffset, duration, volume, type, attack = 0.02) {
   const now = audio.currentTime + startOffset;
   const osc = audio.createOscillator();
   const gain = audio.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(freq, now);
   gain.gain.setValueAtTime(0.001, now);
-  gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+  gain.gain.linearRampToValueAtTime(volume, now + attack);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
   osc.connect(gain);
   gain.connect(audio.destination);
@@ -38,27 +38,59 @@ function scheduleNote(audio, freq, startOffset, duration, volume, type) {
 function playNotes(notes) {
   const audio = getCtx();
   if (!audio) return;
-  const run = () => {
-    try {
-      notes.forEach(([freq, offset, dur, vol, type]) =>
-        scheduleNote(audio, freq, offset, dur, vol, type)
-      );
-    } catch { /* ignore audio errors */ }
-  };
-  if (audio.state === "suspended") {
-    audio.resume().then(run).catch(() => {});
-  } else {
-    run();
-  }
+  try {
+    if (audio.state === "suspended") {
+      audio.resume().catch(() => {});
+    }
+    notes.forEach(([freq, offset, dur, vol, type, attack]) =>
+      scheduleNote(audio, freq, offset, dur, vol, type, attack)
+    );
+  } catch { /* ignore audio errors */ }
 }
 
-// Minimal, serene 3-note botanical chord for the splash screen
+// Soft nature-inspired breeze + warm bamboo/wooden chime for the splash curtain
 export function playSplashChime() {
-  playNotes([
-    [392.0, 0.05, 0.55, 0.12, "sine"], // G4
-    [493.88, 0.22, 0.55, 0.11, "sine"], // B4
-    [587.33, 0.38, 0.75, 0.13, "triangle"], // D5
-  ]);
+  const audio = getCtx();
+  if (!audio) return;
+  try {
+    if (audio.state === "suspended") audio.resume().catch(() => {});
+
+    // Gentle filtered breeze swell (0.7s)
+    const length = Math.floor(audio.sampleRate * 0.75);
+    const buffer = audio.createBuffer(1, length, audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    const noise = audio.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = audio.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(650, audio.currentTime);
+    filter.Q.setValueAtTime(1.4, audio.currentTime);
+
+    const breezeGain = audio.createGain();
+    breezeGain.gain.setValueAtTime(0.0001, audio.currentTime);
+    breezeGain.gain.linearRampToValueAtTime(0.045, audio.currentTime + 0.18);
+    breezeGain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + 0.75);
+
+    noise.connect(filter);
+    filter.connect(breezeGain);
+    breezeGain.connect(audio.destination);
+    noise.start(audio.currentTime);
+    noise.stop(audio.currentTime + 0.78);
+
+    // Warm wooden/bamboo pentatonic wind-chime notes (F4 -> A4 -> C5 -> E5)
+    [
+      [349.23, 0.02, 0.65, 0.14, "sine", 0.025],
+      [440.0, 0.13, 0.7, 0.12, "sine", 0.025],
+      [523.25, 0.25, 0.8, 0.11, "sine", 0.03],
+      [659.25, 0.38, 0.95, 0.09, "sine", 0.03],
+    ].forEach(([freq, offset, dur, vol, type, attack]) =>
+      scheduleNote(audio, freq, offset, dur, vol, type, attack)
+    );
+  } catch { /* ignore audio errors */ }
 }
 
 // Warm two-note chime when adding to bag

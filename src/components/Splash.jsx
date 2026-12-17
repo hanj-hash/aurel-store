@@ -6,9 +6,8 @@ export default function Splash() {
   const [phase, setPhase] = useState("show");
 
   useEffect(() => {
-    playSplashChime();
-    const t1 = setTimeout(() => setPhase("lift"), 2100);
-    const t2 = setTimeout(() => setPhase("gone"), 3000);
+    const t1 = setTimeout(() => setPhase("lift"), 3800);
+    const t2 = setTimeout(() => setPhase("gone"), 4700);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -20,7 +19,7 @@ export default function Splash() {
   return (
     <div
       onClick={() => {
-        playSplashChime();
+        if (phase === "show") playSplashChime();
         setPhase("lift");
       }}
       className={`fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-sand text-charcoal transition-transform duration-[900ms] ease-[cubic-bezier(0.76,0,0.24,1)] ${
@@ -48,6 +47,12 @@ export default function Splash() {
       >
         Home &amp; Living
       </p>
+      <span
+        className="rise mt-10 text-[10px] uppercase tracking-[0.3em] text-warmgrey/70"
+        style={{ animationDelay: "1650ms" }}
+      >
+        Tap anywhere to enter
+      </span>
     </div>
   );
 }
