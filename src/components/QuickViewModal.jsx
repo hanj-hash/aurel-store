@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { X, Star, Minus, Plus, ShoppingBag, Check, Sun, Droplets, ArrowRight } from "lucide-react";
 import { useQuickView } from "../context/QuickViewContext";
@@ -11,16 +11,48 @@ export default function QuickViewModal() {
   const { addItem } = useCart();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const pushedHistory = useRef(false);
+
+  const handleClose = useCallback(() => {
+    setQty(1);
+    setAdded(false);
+    if (pushedHistory.current) {
+      pushedHistory.current = false;
+      window.history.back();
+    } else {
+      closeQuickView();
+    }
+  }, [closeQuickView]);
 
   useEffect(() => {
     if (!product) return;
     recordRecentId(product.id);
-    const onKey = (e) => {
-      if (e.key === "Escape") closeQuickView();
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    // Allow phone Back button to close Quick View instead of leaving the page
+    window.history.pushState({ quickView: true }, "");
+    pushedHistory.current = true;
+
+    const onPopState = () => {
+      pushedHistory.current = false;
+      setQty(1);
+      setAdded(false);
+      closeQuickView();
     };
+    const onKey = (e) => {
+      if (e.key === "Escape") handleClose();
+    };
+
+    window.addEventListener("popstate", onPopState);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [product, closeQuickView]);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [product, closeQuickView, handleClose]);
 
   if (!product) return null;
 
@@ -30,123 +62,136 @@ export default function QuickViewModal() {
     addItem(product.id, qty);
     setAdded(true);
     setTimeout(() => {
-      setAdded(false);
-      setQty(1);
-      closeQuickView();
+      handleClose();
     }, 650);
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-label={`Quick view: ${product.name}`}
     >
       <div
-        onClick={() => { setQty(1); closeQuickView(); }}
-        className="fixed inset-0 bg-charcoal/40 backdrop-blur-[2px]"
+        onClick={handleClose}
+        className="fixed inset-0 bg-charcoal/45 backdrop-blur-[2px]"
       />
 
-      <div className="rise relative z-10 grid w-full max-w-2xl overflow-hidden rounded-[2rem] border border-line bg-ivory shadow-2xl md:grid-cols-2">
+      <div className="rise relative z-10 flex max-h-[86dvh] w-full max-w-2xl flex-col overflow-hidden rounded-[1.75rem] border border-line bg-ivory shadow-2xl md:grid md:grid-cols-2">
         <button
           type="button"
-          onClick={() => { setQty(1); closeQuickView(); }}
+          onClick={handleClose}
           aria-label="Close quick view"
-          className="absolute right-4 top-4 z-10 cursor-pointer rounded-full bg-white/90 p-2 text-charcoal shadow-sm transition hover:bg-white"
+          className="absolute right-3 top-3 z-20 cursor-pointer rounded-full border border-line bg-ivory/95 p-2 text-charcoal shadow-md transition hover:bg-white"
         >
           <X size={18} />
         </button>
 
-        <div className="aspect-[4/5] bg-sand md:aspect-auto md:h-full">
-          <img
-            src={product.image}
-            alt={product.name}
-            onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
-            className="h-full w-full object-cover"
-          />
-        </div>
+        <div className="flex flex-1 flex-col overflow-y-auto overscroll-contain md:contents">
+          <div className="h-48 shrink-0 bg-sand sm:h-56 md:h-full">
+            <img
+              src={product.image}
+              alt={product.name}
+              onError={(e) => { e.currentTarget.style.visibility = "hidden"; }}
+              className="h-full w-full object-cover"
+            />
+          </div>
 
-        <div className="flex flex-col justify-between p-6 md:p-7">
-          <div>
-            {product.badge && (
-              <span className="inline-block rounded-full bg-terracotta px-3 py-1 text-xs font-medium text-white">
-                {product.badge}
-              </span>
-            )}
-            <h2 className="mt-2.5 text-2xl leading-snug md:text-3xl">{product.name}</h2>
+          <div className="flex flex-1 flex-col justify-between p-5 md:overflow-y-auto md:p-7">
+            <div>
+              {product.badge && (
+                <span
+                  className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${
+                    product.badge === "New"
+                      ? "border border-gold/50 bg-butter text-charcoal"
+                      : "bg-terracotta text-white"
+                  }`}
+                >
+                  {product.badge}
+                </span>
+              )}
+              <h2 className="mt-2 pr-8 text-xl leading-snug sm:text-2xl md:text-3xl">{product.name}</h2>
 
-            <div className="mt-2 flex items-center gap-2 text-sm">
-              <Star size={14} className="fill-gold text-gold" />
-              <span>{product.rating}</span>
-              <span className="text-warmgrey">({product.reviews})</span>
-            </div>
+              <div className="mt-1.5 flex items-center gap-2 text-sm">
+                <Star size={14} className="fill-gold text-gold" />
+                <span>{product.rating}</span>
+                <span className="text-warmgrey">({product.reviews})</span>
+              </div>
 
-            <div className="mt-4 flex items-baseline gap-2.5">
-              <span className="text-xl font-medium">{formatPrice(product.price)}</span>
-              {off > 0 && (
-                <>
-                  <span className="text-sm text-warmgrey line-through">{formatPrice(product.mrp)}</span>
-                  <span className="text-xs font-medium text-sage-dark">{off}% off</span>
-                </>
+              <div className="mt-3 flex items-baseline gap-2.5">
+                <span className="text-lg font-medium sm:text-xl">{formatPrice(product.price)}</span>
+                {off > 0 && (
+                  <>
+                    <span className="text-sm text-warmgrey line-through">{formatPrice(product.mrp)}</span>
+                    <span className="text-xs font-medium text-terracotta">{off}% off</span>
+                  </>
+                )}
+              </div>
+
+              <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-warmgrey md:line-clamp-none">
+                {product.description}
+              </p>
+
+              {product.care && (
+                <div className="mt-3 flex flex-wrap gap-2 text-xs text-charcoal">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-butter/60 px-3 py-1">
+                    <Sun size={13} className="text-olive" /> {product.care.light}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-butter/60 px-3 py-1">
+                    <Droplets size={13} className="text-olive" /> {product.care.water}
+                  </span>
+                </div>
               )}
             </div>
 
-            <p className="mt-3 text-sm leading-relaxed text-warmgrey">{product.description}</p>
+            <div className="mt-5 space-y-2.5">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center rounded-full border border-line bg-white">
+                  <button
+                    type="button"
+                    onClick={() => setQty(Math.max(1, qty - 1))}
+                    aria-label="Decrease quantity"
+                    className="cursor-pointer p-2.5"
+                  >
+                    <Minus size={14} />
+                  </button>
+                  <span className="w-7 text-center text-sm">{qty}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQty(Math.min(10, qty + 1))}
+                    aria-label="Increase quantity"
+                    className="cursor-pointer p-2.5"
+                  >
+                    <Plus size={14} />
+                  </button>
+                </div>
 
-            {product.care && (
-              <div className="mt-4 flex flex-wrap gap-2 text-xs text-charcoal">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-sand/70 px-3 py-1">
-                  <Sun size={13} className="text-sage-dark" /> {product.care.light}
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-sand/70 px-3 py-1">
-                  <Droplets size={13} className="text-sage-dark" /> {product.care.water}
-                </span>
-              </div>
-            )}
-          </div>
-
-          <div className="mt-6 space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center rounded-full border border-line bg-white">
                 <button
                   type="button"
-                  onClick={() => setQty(Math.max(1, qty - 1))}
-                  aria-label="Decrease quantity"
-                  className="p-2.5"
+                  onClick={handleAdd}
+                  className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-sm text-white transition sm:py-3 ${
+                    added ? "bg-olive" : "bg-sage-dark hover:bg-olive"
+                  }`}
                 >
-                  <Minus size={14} />
-                </button>
-                <span className="w-7 text-center text-sm">{qty}</span>
-                <button
-                  type="button"
-                  onClick={() => setQty(Math.min(10, qty + 1))}
-                  aria-label="Increase quantity"
-                  className="p-2.5"
-                >
-                  <Plus size={14} />
+                  {added ? <Check size={16} /> : <ShoppingBag size={16} />}
+                  {added ? "Added" : "Add to cart"}
                 </button>
               </div>
 
-              <button
-                type="button"
-                onClick={handleAdd}
-                className={`flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full py-3 text-sm text-white transition ${
-                  added ? "bg-olive" : "bg-sage-dark hover:bg-olive"
-                }`}
+              <Link
+                to={`/product/${product.slug}`}
+                onClick={() => {
+                  pushedHistory.current = false;
+                  setQty(1);
+                  setAdded(false);
+                  closeQuickView();
+                }}
+                className="flex items-center justify-center gap-1.5 py-1 text-xs uppercase tracking-[0.2em] text-olive hover:text-terracotta"
               >
-                {added ? <Check size={16} /> : <ShoppingBag size={16} />}
-                {added ? "Added" : "Add to cart"}
-              </button>
+                View full details <ArrowRight size={13} />
+              </Link>
             </div>
-
-            <Link
-              to={`/product/${product.slug}`}
-              onClick={() => { setQty(1); closeQuickView(); }}
-              className="flex items-center justify-center gap-1.5 text-xs uppercase tracking-[0.2em] text-sage-dark hover:text-olive"
-            >
-              View full details <ArrowRight size={13} />
-            </Link>
           </div>
         </div>
       </div>
