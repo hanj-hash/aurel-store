@@ -12,6 +12,7 @@ const links = [
   { to: "/shop?category=plants", label: "Plants" },
   { to: "/shop?category=home-decor", label: "Decor" },
   { to: "/gift-box", label: "Gift Box" },
+  { to: "/orders", label: "Orders" },
 ];
 
 export default function Navbar() {
@@ -229,6 +230,7 @@ export default function Navbar() {
                   <Link key={l.label} to={l.to} onClick={() => setOpen(false)}>{l.label}</Link>
                 ))}
                 <Link to="/wishlist" onClick={() => setOpen(false)}>Wishlist ({wishCount})</Link>
+                <Link to="/orders" onClick={() => setOpen(false)}>Orders</Link>
                 <Link to="/cart" onClick={() => setOpen(false)}>Cart ({count})</Link>
               </div>
             </div>

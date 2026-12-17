@@ -4,6 +4,7 @@ import { Gift, MapPin, CreditCard, ShieldCheck } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { formatPrice } from "../data/products";
 import { shippingFor } from "../utils/pricing";
+import { saveOrder } from "../utils/orders";
 import Reveal from "../components/Reveal";
 
 const GIFT_WRAP_FEE = 79;
@@ -150,8 +151,8 @@ export default function Checkout() {
       giftMessage: form.giftMessage.trim(),
       total,
     };
-    try { localStorage.setItem("aurel-last-order", JSON.stringify(order)); } catch { /* ignore */ }
-    navigate("/order-success", { replace: true, state: { order } });
+    saveOrder(order);
+    navigate("/order-success", { replace: true, state: { order, fromCheckout: true } });
   };
 
   return (

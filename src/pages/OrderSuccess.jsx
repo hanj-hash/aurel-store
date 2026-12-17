@@ -15,11 +15,11 @@ export default function OrderSuccess() {
   const order = state?.order || loadOrder();
 
   useEffect(() => {
-    if (order) {
+    if (state?.fromCheckout) {
       clearCart();
-      if (state?.order) playOrderChime();
+      playOrderChime();
     }
-  }, [clearCart, order, state?.order]);
+  }, [clearCart, state?.fromCheckout]);
 
   if (!order) {
     return (

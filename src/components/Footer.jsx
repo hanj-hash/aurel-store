@@ -51,6 +51,7 @@ export default function Footer() {
         <div className="rounded-3xl border border-ivory/15 bg-ivory/5 p-6">
           <p className="mb-3 text-xs uppercase tracking-[0.25em] text-gold">Help</p>
           <ul className="space-y-2.5 text-sm text-ivory/85">
+            <li><Link to="/orders" className={linkCls}>Orders</Link></li>
             <li><Link to="/cart" className={linkCls}>Cart</Link></li>
             <li><Link to="/wishlist" className={linkCls}>Wishlist</Link></li>
             <li><Link to="/shipping-returns" className={linkCls}>Shipping and returns</Link></li>

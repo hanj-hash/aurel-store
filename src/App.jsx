@@ -15,6 +15,7 @@ import Wishlist from "./pages/Wishlist";
 import Contact from "./pages/Contact";
 import ShippingReturns from "./pages/ShippingReturns";
 import GiftBox from "./pages/GiftBox";
+import Orders from "./pages/Orders";
 import NotFound from "./pages/NotFound";
 import Splash from "./components/Splash";
 import CartDrawer from "./components/CartDrawer";
@@ -49,6 +50,7 @@ export default function App() {
               <Route path="/order-success" element={<OrderSuccess />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/gift-box" element={<GiftBox />} />
+              <Route path="/orders" element={<Orders />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/shipping-returns" element={<ShippingReturns />} />
               <Route path="*" element={<NotFound />} />
