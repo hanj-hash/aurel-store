@@ -85,18 +85,20 @@ export default function Navbar() {
         Complimentary delivery on orders above <span className="font-medium text-butter">₹999</span>
       </div>
 
-      {/* Scroll-reactive floating sand pill */}
-      <div className={`transition-all duration-300 ${scrolled ? "px-3 pt-2.5 md:px-6" : ""}`}>
+      {/* Scroll-reactive floating sand bar (rounded-2xl on mobile, pill on desktop when menu closed) */}
+      <div className={`transition-all duration-300 ${scrolled ? "px-3 pt-2 sm:px-4 md:px-6" : ""}`}>
         <nav
           className={`border-beige bg-sand/95 backdrop-blur-md transition-all duration-300 ${
             scrolled
-              ? "mx-auto max-w-6xl rounded-full border shadow-lg shadow-olive/10"
+              ? `mx-auto max-w-6xl border shadow-lg shadow-olive/10 ${
+                  open ? "rounded-3xl" : "rounded-2xl md:rounded-full"
+                }`
               : "border-b shadow-sm shadow-olive/5"
           }`}
         >
-          <div className={`mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 ${scrolled ? "py-3" : "py-4"}`}>
-            <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
-              {open ? <X /> : <Menu />}
+          <div className={`mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-5 ${scrolled ? "py-2.5 md:py-3" : "py-3.5 md:py-4"}`}>
+            <button className="shrink-0 p-1 md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
+              {open ? <X size={22} /> : <Menu size={22} />}
             </button>
 
             <Link
@@ -105,10 +107,10 @@ export default function Navbar() {
                 setOpen(false);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
-              className="flex shrink-0 items-center gap-2.5"
+              className="flex shrink-0 items-center gap-2 sm:gap-2.5"
             >
-              <LogoMark size={30} />
-              <span className="font-display text-2xl tracking-[0.3em]">AUREL</span>
+              <LogoMark size={28} />
+              <span className="font-display text-xl tracking-[0.22em] sm:text-2xl sm:tracking-[0.3em]">AUREL</span>
             </Link>
 
             <div className="hidden items-center gap-7 md:flex">
@@ -215,8 +217,8 @@ export default function Navbar() {
           </div>
 
           {open && (
-            <div className="border-t border-beige px-5 pb-5 md:hidden">
-              <form onSubmit={submit} className="my-4 flex items-center rounded-full border border-line bg-ivory px-3 py-2">
+            <div className="border-t border-beige px-4 pb-5 pt-1 md:hidden">
+              <form onSubmit={submit} className="my-3 flex items-center rounded-full border border-line bg-ivory px-3 py-2">
                 <Search size={16} className="text-warmgrey" />
                 <input
                   value={q}
@@ -225,13 +227,12 @@ export default function Navbar() {
                   className="w-full bg-transparent px-2 text-sm outline-none"
                 />
               </form>
-              <div className="flex flex-col gap-4">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-3 pt-1 text-sm">
                 {links.map((l) => (
-                  <Link key={l.label} to={l.to} onClick={() => setOpen(false)}>{l.label}</Link>
+                  <Link key={l.label} to={l.to} onClick={() => setOpen(false)} className="py-1 hover:text-olive">{l.label}</Link>
                 ))}
-                <Link to="/wishlist" onClick={() => setOpen(false)}>Wishlist ({wishCount})</Link>
-                <Link to="/orders" onClick={() => setOpen(false)}>Orders</Link>
-                <Link to="/cart" onClick={() => setOpen(false)}>Cart ({count})</Link>
+                <Link to="/wishlist" onClick={() => setOpen(false)} className="py-1 hover:text-olive">Wishlist ({wishCount})</Link>
+                <Link to="/cart" onClick={() => setOpen(false)} className="py-1 hover:text-olive">Cart ({count})</Link>
               </div>
             </div>
           )}
