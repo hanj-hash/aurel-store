@@ -1,141 +1,116 @@
-AUREL — Objects for Everyday Living
+# AUREL — Objects for Everyday Living
 
-AUREL is a curated lifestyle e-commerce storefront featuring thoughtfully selected products for home decor, stationery, workspace organisation and everyday living.
+AUREL is a curated full-stack lifestyle e-commerce storefront featuring thoughtfully selected products for plants, home decor, stationery, desk essentials, storage, and gifting.
 
-Designed around a warm, minimal visual identity, AUREL focuses on providing a clean and intuitive shopping experience through product discovery, personalised wishlists, cart management and a streamlined checkout flow.
+Designed around a warm, minimal visual identity (olive, sage, butter, sand, blush, and terracotta), AUREL combines a React + Vite frontend with an Express + MongoDB backend.
 
-Live Website: https://aurel-store-inky.vercel.app/
-
-GitHub Repository: https://github.com/hanj-hash/aurel-store
-
----
-
-Features
-
-Product Discovery
-
-- Browse products across multiple lifestyle categories.
-- Search products by name and description.
-- Filter products by category and price range.
-- Sort products by price and customer rating.
-- View detailed product information.
-- Explore featured products and related shopping sections.
-
-Shopping Experience
-
-- Add products to the shopping cart.
-- Update product quantities and remove items.
-- View cart contents through a dedicated cart page and quick-access drawer.
-- Save favourite products to a wishlist.
-- Persist cart and wishlist data using browser local storage.
-- Receive feedback through cart notifications.
-- Preview products using a quick-view modal.
-
-Checkout
-
-- Customer information and delivery address form.
-- Input validation for essential customer details.
-- Order summary with subtotal and applicable charges.
-- Coupon code functionality.
-- Gift-wrapping options and custom gift messages.
-- Order confirmation page with order details.
-
-Additional Features
-
-- Custom gift-box builder.
-- Shipping and returns information.
-- Contact page.
-- Responsive layouts for different screen sizes.
-- Custom visual styling, typography and interactive elements.
+- **Live Frontend**: https://aurel-store-inky.vercel.app/
+- **GitHub Repository**: https://github.com/hanj-hash/aurel-store
 
 ---
 
-Technology Stack
+## Features
 
-Technology| Purpose
-React| Component-based user interface
-Vite| Development server and build tooling
-JavaScript (ES Modules)| Application logic
-Tailwind CSS v4| Styling and responsive layouts
-React Router| Client-side navigation
-React Context API| Shared cart, wishlist and quick-view state
-React Hooks| State and lifecycle management
-Lucide React| Interface icons
-Local Storage| Client-side cart, wishlist and order persistence
-Vercel| Deployment and hosting
+### Product Discovery & Spaces
+- Browse products across 6 lifestyle categories and 5 curated home spaces (**Living Room**, **Bedroom**, **Workspace**, **Kitchen**, **Entryway**).
+- Live search bar with instant product dropdown results.
+- Filter by category and price range; sort by featured, price (low/high), rating, and discount.
+- Quick-view modal on product cards with mobile scroll lock and back-button support.
+- Dedicated product detail pages with plant care guides, bundle breakdowns, customer reviews, and a **Recently Viewed** strip.
+
+### Shopping, Wishlist & Gifting
+- Slide-in shopping bag drawer with a free-delivery progress meter (`₹999+`), toast notifications, and subtle Web Audio feedback.
+- Personalised **Wishlist** with custom saved notes, **Move all to bag**, and shareable URL links (`/wishlist?items=...`).
+- **Build Your Own Gift Box** (`/gift-box`) 3-step customizer with 10% bundle savings and grouped cart/invoice display.
+
+### Checkout, Orders & PDF Bill
+- Checkout form with Indian `+91` mobile number, 6-digit pincode, address, and state validation, plus optional linen-paper gift wrap and message.
+- Coupon support (`AUREL10`, `GIFT150`).
+- **Order Confirmation** with a printable/downloadable PDF invoice (`Download / Print Bill (PDF)`).
+- **Order History** (`/orders`) to view past orders, reprint bills, or reorder items in one click.
 
 ---
 
-Getting Started
+## Project Structure
 
-Follow these steps to run AUREL locally.
+```text
+aurel/
+├── client/          # React + Vite + Tailwind CSS v4 frontend
+│   ├── public/      # Favicon and product/category/space images
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/ # ProductContext, CartContext, WishlistContext, QuickViewContext
+│   │   ├── data/    # Category & Space metadata and formatting helpers
+│   │   ├── pages/   # Home, Shop, Spaces, ProductDetail, Cart, Checkout, Orders, etc.
+│   │   └── utils/   # Pricing, orders, recently viewed, Web Audio chimes
+│   └── vercel.json  # SPA rewrite config for Vercel
+└── server/          # Express + Mongoose REST API
+    ├── config/      # MongoDB connection
+    ├── controllers/ # Product query handlers
+    ├── data/        # Seed product catalogue & space mappings
+    ├── models/      # Mongoose Product schema
+    ├── routes/      # /api/products routes
+    ├── seed.js      # Database seed script
+    └── updateSpaces.js
+```
 
-Prerequisites
+---
 
-- Node.js (compatible with the installed Vite version)
-- npm
-- Git
+## Getting Started Locally
 
-Installation
+### Prerequisites
+- Node.js (v18+) and npm
+- MongoDB Atlas connection string (or local MongoDB instance)
 
-1. Clone the repository
-
+### 1. Clone the repository
+```sh
 git clone https://github.com/hanj-hash/aurel-store.git
-
-2. Navigate to the project directory
-
 cd aurel-store
+```
 
-3. Install dependencies
-
+### 2. Configure & start the Backend (`server/`)
+```sh
+cd server
 npm install
-
-4. Start the development server
-
+```
+Create `server/.env` (see `server/.env.example`):
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+```
+Seed the database (first time) and start the API server:
+```sh
+node seed.js
 npm run dev
+```
 
-Open the local URL displayed in your terminal to view the application.
-
-Production Build
-
-To create an optimised production build:
-
-npm run build
-
-To preview the production build locally:
-
-npm run preview
-
----
-
-Data and Storage
-
-AUREL currently uses a locally defined product catalogue.
-
-Shopping cart contents, wishlist selections, coupon information and the most recent order are stored in the browser's local storage.
-
-This implementation provides persistence across page refreshes within the same browser.
-
-Note: This is a frontend demonstration project. It does not currently include server-side product management, user authentication, a persistent order database or real payment processing.
+### 3. Configure & start the Frontend (`client/`)
+Open a second terminal:
+```sh
+cd client
+npm install
+```
+Optionally create `client/.env` (defaults to `http://localhost:5000`):
+```env
+VITE_API_URL=http://localhost:5000
+```
+Start the Vite dev server:
+```sh
+npm run dev
+```
 
 ---
 
-Deployment
+## Deployment
 
-The application is deployed using Vercel.
+### Backend (`server/`) — Render / Railway
+1. Create a new Web Service pointing to the `server` root directory.
+2. Build command: `npm install`
+3. Start command: `npm start` (`node server.js`)
+4. Environment variables: `MONGO_URI` (and `PORT` if required by the host).
 
-The included "vercel.json" configuration provides a rewrite to support client-side routing when navigating directly to application routes.
-
-Live Demo: https://aurel-store-inky.vercel.app/
-
----
-
-Project Purpose
-
-AUREL was developed as an e-commerce application project to explore modern frontend development, reusable React components, shared application state, client-side routing, product discovery and shopping workflows.
-
-The project emphasises usability, responsive design, visual consistency and a structured component-based approach.
-
----
-
-AUREL — Objects for Everyday Living.
+### Frontend (`client/`) — Vercel
+1. Import the repo in Vercel and set **Root Directory** to `client`.
+2. Framework Preset: **Vite** (`npm run build`, output directory `dist`).
+3. Environment variable: `VITE_API_URL=https://<your-deployed-backend-url>`
+4. `client/vercel.json` handles client-side route rewrites automatically.
