@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Gift, MapPin, CreditCard, ShieldCheck } from "lucide-react";
 import { useCart } from "../context/CartContext";
+import { useProducts } from "../context/ProductContext";
 import { formatPrice } from "../data/products";
 import { shippingFor } from "../utils/pricing";
 import { saveOrder } from "../utils/orders";
+import { API_BASE } from "../utils/api";
 import Reveal from "../components/Reveal";
 
 const GIFT_WRAP_FEE = 79;
@@ -93,9 +95,12 @@ const inputCls = (err) =>
 
 export default function Checkout() {
   const { items, subtotal, discount, couponCode } = useCart();
+  const { refreshProducts } = useProducts();
   const navigate = useNavigate();
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   if (items.length === 0) return <Navigate to="/cart" replace />;
 
@@ -121,38 +126,71 @@ export default function Checkout() {
     if (err) setErrors((er) => ({ ...er, [name]: err }));
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const found = validate(form);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    const order = {
-      id: `AUR${Date.now().toString().slice(-8)}`,
-      date: new Date().toISOString(),
-      customer: { ...form, phone: `+91 ${form.phone}` },
-      items: items.map((i) => ({
-        id: i.id,
-        name: i.name,
-        price: i.price,
-        qty: i.qty,
-        image: i.image,
-        isGiftBox: Boolean(i.isGiftBox),
-        subItems: i.items || null,
-        wrapStyle: i.wrapStyle || null,
-        note: i.note || null,
-      })),
-      subtotal,
-      discount,
-      couponCode,
-      shipping,
-      giftFee,
-      giftWrap: form.giftWrap,
-      giftMessage: form.giftMessage.trim(),
-      total,
-    };
-    saveOrder(order);
-    navigate("/order-success", { replace: true, state: { order, fromCheckout: true } });
+    setSubmitting(true);
+    setSubmitError("");
+
+    const payloadItems = items.map((i) => ({
+      id: i.id,
+      name: i.name,
+      price: i.price,
+      qty: i.qty,
+      image: i.image,
+      isGiftBox: Boolean(i.isGiftBox),
+      subItems: i.items || null,
+      wrapStyle: i.wrapStyle || null,
+      note: i.note || null,
+    }));
+
+    const customer = { ...form, phone: `+91 ${form.phone}` };
+
+    try {
+      const res = await fetch(`${API_BASE}/api/orders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer,
+          items: payloadItems,
+          couponCode,
+          giftWrap: form.giftWrap,
+          giftMessage: form.giftMessage.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setSubmitError(data.message || "Unable to place order");
+        setSubmitting(false);
+        return;
+      }
+      saveOrder(data);
+      refreshProducts();
+      navigate("/order-success", { replace: true, state: { order: data, fromCheckout: true } });
+    } catch {
+      // Fallback to local order if backend is unreachable
+      const fallbackOrder = {
+        id: `AUR${Date.now().toString().slice(-8)}`,
+        date: new Date().toISOString(),
+        customer,
+        items: payloadItems,
+        subtotal,
+        discount,
+        couponCode,
+        shipping,
+        giftFee,
+        giftWrap: form.giftWrap,
+        giftMessage: form.giftMessage.trim(),
+        total,
+      };
+      saveOrder(fallbackOrder);
+      navigate("/order-success", { replace: true, state: { order: fallbackOrder, fromCheckout: true } });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -376,8 +414,17 @@ export default function Checkout() {
               <dt>Total</dt><dd className="font-display text-2xl">{formatPrice(total)}</dd>
             </div>
           </dl>
-          <button type="submit" className="mt-6 w-full cursor-pointer rounded-full bg-olive py-3.5 text-sm font-medium text-ivory shadow-md shadow-olive/20 transition hover:bg-sage-dark">
-            Place order
+          {submitError && (
+            <p className="mt-4 rounded-xl bg-blush/70 px-3.5 py-2.5 text-xs text-terracotta">
+              {submitError}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={submitting}
+            className="mt-6 w-full cursor-pointer rounded-full bg-olive py-3.5 text-sm font-medium text-ivory shadow-md shadow-olive/20 transition hover:bg-sage-dark disabled:opacity-60"
+          >
+            {submitting ? "Placing order..." : "Place order"}
           </button>
           <Link to="/cart" className="mt-3 block text-center text-sm text-warmgrey underline hover:text-charcoal">Back to cart</Link>
         </aside>

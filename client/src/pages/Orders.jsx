@@ -1,16 +1,33 @@
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Package, Printer, RotateCcw, ShoppingBag, Gift } from "lucide-react";
 import Reveal from "../components/Reveal";
 import { loadOrders } from "../utils/orders";
+import { API_BASE } from "../utils/api";
 import { formatPrice } from "../data/products";
 import { useProducts } from "../context/ProductContext";
 import { useCart } from "../context/CartContext";
 
 export default function Orders() {
   const { products } = useProducts();
-  const orders = loadOrders();
+  const [orders, setOrders] = useState(loadOrders);
   const { addItem, addGiftBox, openDrawer } = useCart();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE}/api/orders`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((remote) => {
+        if (!active || !Array.isArray(remote) || remote.length === 0) return;
+        setOrders((local) => {
+          const seen = new Set(remote.map((o) => o.id));
+          return [...remote, ...local.filter((o) => !seen.has(o.id))];
+        });
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   const reorder = (order) => {
     order.items.forEach((item) => {

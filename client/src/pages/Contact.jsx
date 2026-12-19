@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Mail, MapPin, Clock, CheckCircle2 } from "lucide-react";
 import Reveal from "../components/Reveal";
+import { API_BASE } from "../utils/api";
 
 const initial = { name: "", email: "", topic: "Order & delivery", message: "" };
 
@@ -18,6 +19,7 @@ export default function Contact() {
   const [form, setForm] = useState(initial);
   const [errors, setErrors] = useState({});
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const change = (e) => {
     const { name } = e.target;
@@ -27,11 +29,21 @@ export default function Contact() {
     if (errors[name]) setErrors((er) => ({ ...er, [name]: undefined }));
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const found = validate(form);
     setErrors(found);
     if (Object.keys(found).length > 0) return;
+
+    setSending(true);
+    try {
+      await fetch(`${API_BASE}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+    } catch { /* fallback silently to demo confirmation */ }
+    setSending(false);
     setSent(true);
     setForm(initial);
   };
@@ -144,8 +156,11 @@ export default function Contact() {
                   />
                   {errors.message && <p className="mt-1 text-xs text-terracotta">{errors.message}</p>}
                 </div>
-                <button className="cursor-pointer rounded-full bg-sage-dark px-7 py-3 text-sm text-white shadow-md shadow-sage-dark/20 transition hover:bg-olive">
-                  Send message
+                <button
+                  disabled={sending}
+                  className="cursor-pointer rounded-full bg-sage-dark px-7 py-3 text-sm text-white shadow-md shadow-sage-dark/20 transition hover:bg-olive disabled:opacity-60"
+                >
+                  {sending ? "Sending..." : "Send message"}
                 </button>
               </form>
             )}
